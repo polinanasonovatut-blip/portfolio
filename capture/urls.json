@@ -1,13 +1,54 @@
 [
-  {"id": "pp-home", "url": "https://poplyli.com/"},
-  {"id": "pp-group", "url": "https://poplyli.com/group_training"},
-  {"id": "pp-personal", "url": "https://poplyli.com/personal_training"},
-  {"id": "pp-camp", "find": {"from": "https://poplyli.com/", "match": "лагер|camp|lager"}},
-  {"id": "mx-home", "url": "https://maxwellsimracing.com/"},
-  {"id": "nc-home", "url": "https://newconcept.ge/"},
-  {"id": "ja-home", "url": "https://juliette-armand.com.ru/"},
-  {"id": "ja-line1", "find": {"from": "https://juliette-armand.com.ru/", "match": "лини|line|серия", "nth": 0}},
-  {"id": "ja-line2", "find": {"from": "https://juliette-armand.com.ru/", "match": "лини|line|серия", "nth": 1}},
-  {"id": "al-old", "url": "https://project10041783.tilda.ws/"},
-  {"id": "al-new", "url": "https://project10041783.tilda.ws/page109108046.html"}
+ {
+  "id": "pp-home",
+  "url": "https://poplyli.com/"
+ },
+ {
+  "id": "pp-group",
+  "url": "https://poplyli.com/group_training"
+ },
+ {
+  "id": "pp-personal",
+  "url": "https://poplyli.com/personal_training"
+ },
+ {
+  "id": "pp-anapa",
+  "url": "https://poplyli.com/anapa_2026"
+ },
+ {
+  "id": "pp-yeysk",
+  "url": "https://poplyli.com/yeysk_2026"
+ },
+ {
+  "id": "mx-home",
+  "url": "https://maxwellsimracing.com/"
+ },
+ {
+  "id": "nc-home",
+  "url": "https://newconcept.ge/"
+ },
+ {
+  "id": "ja-home",
+  "url": "https://juliette-armand.com.ru/"
+ },
+ {
+  "id": "ja-skin",
+  "url": "https://juliette-armand.com.ru/skinboosters"
+ },
+ {
+  "id": "ja-ameson",
+  "url": "https://juliette-armand.com.ru/970970053252-ameson-intensivnoe-omolozhenie-s-pdrn"
+ },
+ {
+  "id": "ja-sunfilm",
+  "url": "https://juliette-armand.com.ru/sunfilm"
+ },
+ {
+  "id": "al-old",
+  "url": "https://project10041783.tilda.ws/"
+ },
+ {
+  "id": "al-new",
+  "url": "https://project10041783.tilda.ws/page109108046.html"
+ }
 ]

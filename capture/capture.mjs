@@ -64,14 +64,17 @@ async function capture(browser, it) {
   await ctx.close();
 
   // 2) запись плавной прокрутки в реальном времени (окно браузера на виртуальном экране)
+  //    курсор уведён за пределы окна, панель браузера отрезается при записи
   let video = false;
   try {
-    const b2 = await chromium.launch({ headless: false, args: [`--window-position=0,0`, `--window-size=${W},${H}`, '--kiosk', '--hide-scrollbars', '--disable-infobars', '--no-first-run'] });
+    const b2 = await chromium.launch({ headless: false, args: [`--window-position=0,0`, `--window-size=${W},${H + 140}`, '--hide-scrollbars', '--disable-infobars', '--no-first-run', '--disable-features=Translate'] });
     const c2 = await b2.newContext({ viewport: null, locale: 'ru-RU' });
     const p2 = await c2.newPage();
     await prep(p2, url);
+    const g = await p2.evaluate(() => ({ top: outerHeight - innerHeight, w: innerWidth, h: innerHeight }));
+    const vw = g.w - (g.w % 2), vh = Math.min(H, g.h) - (Math.min(H, g.h) % 2);
     await p2.evaluate(() => scrollTo(0, 0)); await sleep(800);
-    const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'x11grab', '-video_size', `${W}x${H}`, '-framerate', '30', '-i', `${process.env.DISPLAY}+0,0`,
+    const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'x11grab', '-draw_mouse', '0', '-video_size', `${vw}x${vh}`, '-framerate', '30', '-i', `${process.env.DISPLAY}+0,${g.top}`,
       '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '16', '-pix_fmt', 'yuv420p', `sites/${it.id}.raw.mp4`]);
     await sleep(1200);
     const h2 = await p2.evaluate(() => document.documentElement.scrollHeight - innerHeight);
@@ -85,6 +88,7 @@ async function capture(browser, it) {
     execSync(`ffmpeg -y -loglevel error -i sites/${it.id}.raw.mp4 -vf "scale=1280:-2,fps=30" -c:v libx264 -preset slow -crf 25 -pix_fmt yuv420p -movflags +faststart -an sites/${it.id}.mp4`);
     fs.unlinkSync(`sites/${it.id}.raw.mp4`);
     video = true;
+    note += ` grab ${vw}x${vh}+${g.top}`;
   } catch (e) { note += ' video error: ' + e.message; }
   report[it.id] = { url, note, height: total, video };
 }
