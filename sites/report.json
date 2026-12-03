@@ -1,25 +1,25 @@
 {
  "pp-home": {
   "url": "https://poplyli.com/",
-  "note": " grab 1440x900+87",
+  "note": " vp 1440x908+87 steps 810 t0 0.800 t1 14.300 d 15.517 rawframes 1801 dup 0",
   "height": 6597,
   "video": true
  },
  "pp-group": {
   "url": "https://poplyli.com/group_training",
-  "note": " grab 1440x900+87",
+  "note": " vp 1440x908+87 steps 431 t0 0.800 t1 7.983 d 9.200 rawframes 1021 dup 0",
   "height": 3922,
   "video": true
  },
  "pp-personal": {
   "url": "https://poplyli.com/personal_training",
-  "note": " grab 1440x900+87",
+  "note": " vp 1440x908+87 steps 424 t0 0.800 t1 7.867 d 9.083 rawframes 1021 dup 1",
   "height": 3872,
   "video": true
  },
  "pp-anapa": {
   "url": "https://poplyli.com/anapa_2026",
-  "note": " grab 1440x900+87",
+  "note": " vp 1440x908+87 steps 998 t0 0.800 t1 17.433 d 18.650 rawframes 2161 dup 0",
   "height": 7889,
   "video": true
  },
@@ -31,26 +31,26 @@
  },
  "mx-home": {
   "url": "https://maxwellsimracing.com/",
-  "note": " grab 1440x900+87",
+  "note": " vp 1440x908+87 steps 1406 t0 0.800 t1 24.233 d 25.450 rawframes 2971 dup 0",
   "height": 10749,
   "video": true
  },
  "nc-home": {
   "url": "https://newconcept.ge/",
-  "note": " grab 1440x900+87",
+  "note": " vp 1440x908+87 steps 1029 t0 0.800 t1 17.950 d 19.167 rawframes 2221 dup 2",
   "height": 8108,
   "video": true
  },
  "ja-home": {
   "url": "https://juliette-armand.com.ru/",
-  "note": " grab 1440x900+87",
-  "height": 15177,
+  "note": " vp 1440x908+87 steps 2040 t0 0.800 t1 34.800 d 36.017 rawframes 4262 dup 14",
+  "height": 15187,
   "video": true
  },
  "ja-skin": {
   "url": "https://juliette-armand.com.ru/skinboosters",
-  "note": " grab 1440x900+87",
-  "height": 6847,
+  "note": " vp 1440x908+87 steps 848 t0 0.800 t1 14.933 d 16.150 rawframes 1861 dup 0",
+  "height": 6838,
   "video": true
  },
  "ja-ameson": {
@@ -61,19 +61,19 @@
  },
  "ja-sunfilm": {
   "url": "https://juliette-armand.com.ru/sunfilm",
-  "note": " grab 1440x900+87",
-  "height": 6747,
+  "note": " vp 1440x908+87 steps 833 t0 0.800 t1 14.683 d 15.900 rawframes 1831 dup 0",
+  "height": 6738,
   "video": true
  },
  "al-old": {
   "url": "https://project10041783.tilda.ws/",
-  "note": " grab 1440x900+87",
+  "note": " vp 1440x908+87 steps 1831 t0 0.800 t1 31.317 d 32.533 rawframes 3841 dup 4",
   "height": 13725,
   "video": true
  },
  "al-new": {
   "url": "https://project10041783.tilda.ws/page109108046.html",
-  "note": " grab 1440x900+87",
+  "note": " vp 1440x908+87 steps 838 t0 0.800 t1 14.767 d 15.983 rawframes 1861 dup 0",
   "height": 6768,
   "video": true
  }
