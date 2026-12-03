@@ -14,7 +14,7 @@ const HIDE = `
   html { scrollbar-width: none; } ::-webkit-scrollbar { display: none; }`;
 fs.mkdirSync('sites', { recursive: true });
 const b = await chromium.launch({ channel: 'chrome', args: ['--autoplay-policy=no-user-gesture-required'] });
-const ctx = await b.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 2, locale: 'ru-RU' });
+const ctx = await b.newContext({ ...devices['iPhone 13'], viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'ru-RU' });   // весь экран телефона, как в макете
 const p = await ctx.newPage();
 for (let a = 0; a < 4; a++) {
   await p.goto(URL, { waitUntil: 'domcontentloaded', timeout: 90000 });
