@@ -15,7 +15,7 @@ jobs:
         with: { node-version: 20 }
       - run: npm i --no-save playwright@1.48.2 && npx playwright install --with-deps chromium chrome
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg xvfb xdotool fonts-noto-color-emoji python3-numpy
-      - run: xvfb-run -a -s "-screen 0 1920x1200x24" bash -c 'xdotool mousemove 1910 1190; node capture/capture.mjs'
+      - run: xvfb-run -a -s "-screen 0 1920x1200x24" bash -c 'xdotool mousemove 1910 1190; if [ -f capture/diag.mjs ]; then node capture/diag.mjs; else node capture/capture.mjs; fi'
       - name: commit results
         run: |
           git config user.name "capture-bot"
