@@ -60,34 +60,58 @@ async function capture(browser, it) {
   let url = it.url, note = '';
   if (!url && it.find) { const hit = await resolveFind(browser, it.find); if (!hit) { report[it.id] = 'not found'; return; } url = hit.url; note = hit.text; }
   let total = 0;
-  // 2) запись плавной прокрутки в реальном времени (окно браузера на виртуальном экране)
-  //    курсор уведён за пределы окна, панель браузера отрезается при записи
+  // 2) запись прокрутки. Сайт листается медленно (7 px за шаг, 30 шагов в секунду), каждый шаг
+  //    помечен меткой внизу окна (чёрный/серый/белый). Потом retime.py берёт по одному кадру на шаг
+  //    и собирает ровные 60 кадров/с: прокрутка без рывков, даже если браузер на записи притормозил.
+  //    Анимации страницы замедлены вдвое, поэтому в итоговом видео они идут с обычной скоростью.
   let video = false;
+  const MH = 8, STEP = 7, HZ = 30;
   try {
-    const b2 = await chromium.launch({ headless: false, args: [`--window-position=0,0`, `--window-size=${W},${H + 140}`, '--hide-scrollbars', '--disable-infobars', '--no-first-run', '--disable-features=Translate'] });
+    const b2 = await chromium.launch({ headless: false, args: [`--window-position=0,0`, `--window-size=${W},${H + 100}`, '--hide-scrollbars', '--disable-infobars', '--no-first-run', '--disable-features=Translate'] });
     const c2 = await b2.newContext({ viewport: null, locale: 'ru-RU' });
     const p2 = await c2.newPage();
+    const cdp = await c2.newCDPSession(p2);
+    // окно подгоняем так, чтобы страница была ровно 1440 × (900 + полоска метки)
+    const { windowId } = await cdp.send('Browser.getWindowForTarget');
+    let g = await p2.evaluate(() => ({ top: outerHeight - innerHeight, w: innerWidth, h: innerHeight }));
+    await cdp.send('Browser.setWindowBounds', { windowId, bounds: { width: W + (W - g.w), height: H + MH + g.top } });
+    await sleep(500);
     await prep(p2, url);
-    const g = await p2.evaluate(() => ({ top: outerHeight - innerHeight, w: innerWidth, h: innerHeight }));
-    const vw = g.w - (g.w % 2), vh = Math.min(H, g.h) - (Math.min(H, g.h) % 2);
-    await p2.evaluate(() => scrollTo(0, 0)); await sleep(800);
-    const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'x11grab', '-draw_mouse', '0', '-video_size', `${vw}x${vh}`, '-framerate', '30', '-i', `${process.env.DISPLAY}+0,${g.top}`,
-      '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '16', '-pix_fmt', 'yuv420p', `sites/${it.id}.raw.mp4`]);
+    g = await p2.evaluate(() => ({ top: outerHeight - innerHeight, w: innerWidth, h: innerHeight }));
+    note += ` vp ${g.w}x${g.h}+${g.top}`;
+    try { await cdp.send('Animation.enable'); await cdp.send('Animation.setPlaybackRate', { playbackRate: HZ * STEP / 420 }); } catch (e) { note += ' (no anim rate)'; }
+    await p2.evaluate(MH => {
+      const m = document.createElement('div'); m.id = '__mk';
+      m.style.cssText = `position:fixed;left:0;bottom:0;width:48px;height:${MH}px;background:#000;z-index:2147483647;pointer-events:none`;
+      document.documentElement.appendChild(m); scrollTo(0, 0);
+    }, MH);
+    await sleep(1000);
+    const gw = g.w - (g.w % 2), gh = H + MH;
+    const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'x11grab', '-draw_mouse', '0', '-video_size', `${gw}x${gh}`, '-framerate', '60', '-i', `${process.env.DISPLAY}+0,${g.top}`,
+      '-c:v', 'libx264', '-preset', 'ultrafast', '-qp', '12', '-pix_fmt', 'yuv444p', `sites/${it.id}.raw.mkv`]);
     await sleep(1200);
     const h2 = await p2.evaluate(() => document.documentElement.scrollHeight - innerHeight);
-    const steps = Math.max(1, Math.round(h2 / SPEED * 60));
-    await p2.evaluate(async ({ h2, steps }) => {
-      for (let i = 1; i <= steps; i++) { scrollTo(0, h2 * (i / steps)); await new Promise(r => requestAnimationFrame(() => r())); }
-    }, { h2, steps });
+    const steps = Math.max(1, Math.ceil(h2 / STEP));
+    await p2.evaluate(({ h2, steps, STEP, HZ }) => new Promise(done => {
+      const mk = document.getElementById('__mk'), C = ['#000', '#808080', '#fff'];
+      let i = 0; const t0 = performance.now();
+      const tick = () => {
+        const want = Math.min(steps, Math.floor((performance.now() - t0) / (1000 / HZ)) + 1);
+        if (want > i) { i++; scrollTo(0, Math.min(h2, i * STEP)); mk.style.background = C[i % 3]; }
+        if (i >= steps) return done();
+        setTimeout(tick, 4);
+      };
+      tick();
+    }), { h2, steps, STEP, HZ });
     await sleep(1500);
     ff.stdin.write('q'); await new Promise(r => ff.on('close', r));
     total = await p2.evaluate(() => document.documentElement.scrollHeight);
-    try { await p2.evaluate(() => scrollTo(0, 0)); await sleep(1500); await p2.screenshot({ path: `sites/${it.id}.png`, fullPage: true }); } catch (e) { note += ' shot error: ' + e.message; }
+    try { await p2.evaluate(() => { document.getElementById('__mk').remove(); scrollTo(0, 0); }); await sleep(1500); await p2.screenshot({ path: `sites/${it.id}.png`, fullPage: true }); } catch (e) { note += ' shot error: ' + e.message; }
     await b2.close();
-    execSync(`ffmpeg -y -loglevel error -i sites/${it.id}.raw.mp4 -vf "scale=1280:-2,fps=30" -c:v libx264 -preset slow -crf 25 -pix_fmt yuv420p -movflags +faststart -an sites/${it.id}.mp4`);
-    fs.unlinkSync(`sites/${it.id}.raw.mp4`);
+    const out = execSync(`python3 capture/retime.py sites/${it.id}.raw.mkv sites/${it.id}.mp4 ${H} ${MH}`).toString().trim();
+    fs.unlinkSync(`sites/${it.id}.raw.mkv`);
+    note += ' ' + out;
     video = true;
-    note += ` grab ${vw}x${vh}+${g.top}`;
   } catch (e) { note += ' video error: ' + e.message; }
   report[it.id] = { url, note, height: total, video };
 }

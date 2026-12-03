@@ -8,13 +8,13 @@ permissions:
 jobs:
   capture:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: npm i --no-save playwright@1.48.2 && npx playwright install --with-deps chromium
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg xvfb xdotool fonts-noto-color-emoji
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg xvfb xdotool fonts-noto-color-emoji python3-numpy
       - run: xvfb-run -a -s "-screen 0 1920x1200x24" bash -c 'xdotool mousemove 1910 1190; node capture/capture.mjs'
       - name: commit results
         run: |
