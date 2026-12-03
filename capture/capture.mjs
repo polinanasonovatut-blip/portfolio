@@ -6,6 +6,7 @@ import fs from 'node:fs';
 
 const W = 1440, H = 900, SPEED = 420;            // px/с прокрутки на записи
 let list = JSON.parse(fs.readFileSync('capture/urls.json', 'utf8'));
+if (process.env.ONLY) list = list.filter(x => process.env.ONLY.split(',').includes(x.id));
 if (fs.existsSync('capture/only.json')) { const only = JSON.parse(fs.readFileSync('capture/only.json', 'utf8')); list = list.filter(x => only.includes(x.id)); }
 fs.mkdirSync('sites', { recursive: true });
 const report = fs.existsSync('sites/report.json') ? JSON.parse(fs.readFileSync('sites/report.json', 'utf8')) : {};
@@ -27,14 +28,16 @@ async function prep(page, url) {
   }
   await page.waitForLoadState('networkidle', { timeout: 20000 }).catch(() => {});
   await page.addStyleTag({ content: HIDE }).catch(() => {});
-  await sleep(2500);
-  // большие фиксированные оверлеи (кроме шапки) тоже прячем
+  await sleep(5000);                                  // Тильда подгружает фоны лениво
+  // большие всплывающие окна поверх страницы тоже прячем. Фоны с параллаксом в Тильде тоже
+  // «fixed» (t396__carrier, t-cover), их не трогаем — иначе пропадает фон первого экрана.
   await page.evaluate(() => {
     for (const el of document.querySelectorAll('body *')) {
       const cs = getComputedStyle(el);
       if (cs.position !== 'fixed') continue;
-      const r = el.getBoundingClientRect();
-      if (r.height > innerHeight * 0.45 || (r.top > innerHeight * 0.5 && r.width > 280)) el.style.setProperty('display', 'none', 'important');
+      if (/carrier|cover|bgimg|parallax|t-bg|__bg|filter/i.test(String(el.className)) || el.closest('.t-rec, .t396__artboard')) continue;
+      const r = el.getBoundingClientRect(), z = parseInt(cs.zIndex) || 0;
+      if ((r.height > innerHeight * 0.45 && z >= 10) || (r.top > innerHeight * 0.5 && r.width > 280 && z >= 10)) el.style.setProperty('display', 'none', 'important');
     }
   }).catch(() => {});
 }
@@ -114,6 +117,7 @@ async function capture(browser, it) {
     video = true;
   } catch (e) { note += ' video error: ' + e.message; }
   report[it.id] = { url, note, height: total, video };
+  fs.writeFileSync(`sites/${it.id}.json`, JSON.stringify(report[it.id]));
 }
 
 const browser = await chromium.launch();
@@ -122,4 +126,4 @@ for (const it of list) {
   catch (e) { report[it.id] = 'error: ' + e.message; console.log('fail', it.id, e.message); }
 }
 await browser.close();
-fs.writeFileSync('sites/report.json', JSON.stringify(report, null, 1));
+if (!process.env.ONLY) fs.writeFileSync('sites/report.json', JSON.stringify(report, null, 1));
