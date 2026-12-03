@@ -67,7 +67,7 @@ async function capture(browser, it) {
   let video = false;
   const MH = 8, STEP = 7, HZ = 30;
   try {
-    const b2 = await chromium.launch({ headless: false, args: [`--window-position=0,0`, `--window-size=${W},${H + 100}`, '--hide-scrollbars', '--disable-infobars', '--no-first-run', '--disable-features=Translate'] });
+    const b2 = await chromium.launch({ channel: 'chrome', headless: false, args: [`--window-position=0,0`, `--window-size=${W},${H + 100}`, '--hide-scrollbars', '--disable-infobars', '--no-first-run', '--disable-features=Translate'] });
     const c2 = await b2.newContext({ viewport: null, locale: 'ru-RU' });
     const p2 = await c2.newPage();
     const cdp = await c2.newCDPSession(p2);
