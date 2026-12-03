@@ -35,7 +35,7 @@ async function prep(page, url) {
     for (const el of document.querySelectorAll('body *')) {
       const cs = getComputedStyle(el);
       if (cs.position !== 'fixed') continue;
-      if (/carrier|cover|bgimg|parallax|t-bg|__bg|filter/i.test(String(el.className)) || el.closest('.t-rec, .t396__artboard')) continue;
+      if (/carrier|cover|bgimg|parallax|t-bg|__bg|filter/i.test(String(el.className))) continue;
       const r = el.getBoundingClientRect(), z = parseInt(cs.zIndex) || 0;
       if ((r.height > innerHeight * 0.45 && z >= 10) || (r.top > innerHeight * 0.5 && r.width > 280 && z >= 10)) el.style.setProperty('display', 'none', 'important');
     }
