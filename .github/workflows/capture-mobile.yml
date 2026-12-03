@@ -1,0 +1,29 @@
+name: capture-mobile
+on:
+  push:
+    paths: ['capture/mobile.mjs', '.github/workflows/capture-mobile.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm i --no-save playwright@1.48.2 && npx playwright install --with-deps chromium chrome
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-color-emoji
+      - run: node capture/mobile.mjs
+        env:
+          ID: ex-home
+          URL: https://project14334746.tilda.ws/
+      - name: commit results
+        run: |
+          git config user.name "capture-bot"
+          git config user.email "actions@github.com"
+          git add sites
+          git commit -m "Запись мобильной версии: сайт эксперта" || exit 0
+          for i in 1 2 3 4 5 6; do git pull --rebase origin main && git push origin HEAD:main && exit 0; sleep $((RANDOM % 15 + 5)); done
+          exit 1
