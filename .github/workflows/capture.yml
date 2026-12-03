@@ -1,7 +1,7 @@
 name: capture-sites
 on:
   push:
-    paths: ['capture/**', '.github/workflows/capture.yml']
+    paths: ['capture/**', '!capture/mobile.mjs', '.github/workflows/capture.yml']
   workflow_dispatch:
 permissions:
   contents: write
