@@ -5,9 +5,10 @@ import { spawn, execSync } from 'node:child_process';
 import fs from 'node:fs';
 
 const W = 1440, H = 900, SPEED = 420;            // px/с прокрутки на записи
-const list = JSON.parse(fs.readFileSync('capture/urls.json', 'utf8'));
+let list = JSON.parse(fs.readFileSync('capture/urls.json', 'utf8'));
+if (fs.existsSync('capture/only.json')) { const only = JSON.parse(fs.readFileSync('capture/only.json', 'utf8')); list = list.filter(x => only.includes(x.id)); }
 fs.mkdirSync('sites', { recursive: true });
-const report = {};
+const report = fs.existsSync('sites/report.json') ? JSON.parse(fs.readFileSync('sites/report.json', 'utf8')) : {};
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // скрыть всплывашки (куки, квизы, виджеты) — ничего не нажимаем, просто не показываем
@@ -18,7 +19,12 @@ const HIDE = `
   html { scrollbar-width: none; } ::-webkit-scrollbar { display: none; }`;
 
 async function prep(page, url) {
-  await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  for (let a = 0; a < 4; a++) {
+    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 90000 });
+    const bad = await page.evaluate(() => /^(403|456|429)\b|Forbidden|Too Many/i.test((document.body && document.body.innerText || '').trim().slice(0, 300))).catch(() => false);
+    if (!bad) break;
+    console.log('blocked, waiting', url); if (a === 3) throw new Error('blocked by site'); await sleep(150000);
+  }
   await page.waitForLoadState('networkidle', { timeout: 20000 }).catch(() => {});
   await page.addStyleTag({ content: HIDE }).catch(() => {});
   await sleep(2500);
@@ -53,16 +59,7 @@ async function resolveFind(browser, f) {
 async function capture(browser, it) {
   let url = it.url, note = '';
   if (!url && it.find) { const hit = await resolveFind(browser, it.find); if (!hit) { report[it.id] = 'not found'; return; } url = hit.url; note = hit.text; }
-  // 1) длинный скриншот (после прокрутки — чтобы сработали появления и ленивые картинки)
-  const ctx = await browser.newContext({ viewport: { width: W, height: H }, locale: 'ru-RU' });
-  const page = await ctx.newPage();
-  await prep(page, url);
-  const total = await page.evaluate(() => document.documentElement.scrollHeight);
-  for (let y = 0; y < total; y += 300) { await page.evaluate(v => scrollTo(0, v), y); await sleep(120); }
-  await page.evaluate(() => scrollTo(0, 0)); await sleep(1500);
-  await page.screenshot({ path: `sites/${it.id}.png`, fullPage: true });
-  await ctx.close();
-
+  let total = 0;
   // 2) запись плавной прокрутки в реальном времени (окно браузера на виртуальном экране)
   //    курсор уведён за пределы окна, панель браузера отрезается при записи
   let video = false;
@@ -84,6 +81,8 @@ async function capture(browser, it) {
     }, { h2, steps });
     await sleep(1500);
     ff.stdin.write('q'); await new Promise(r => ff.on('close', r));
+    total = await p2.evaluate(() => document.documentElement.scrollHeight);
+    try { await p2.evaluate(() => scrollTo(0, 0)); await sleep(1500); await p2.screenshot({ path: `sites/${it.id}.png`, fullPage: true }); } catch (e) { note += ' shot error: ' + e.message; }
     await b2.close();
     execSync(`ffmpeg -y -loglevel error -i sites/${it.id}.raw.mp4 -vf "scale=1280:-2,fps=30" -c:v libx264 -preset slow -crf 25 -pix_fmt yuv420p -movflags +faststart -an sites/${it.id}.mp4`);
     fs.unlinkSync(`sites/${it.id}.raw.mp4`);
@@ -95,7 +94,7 @@ async function capture(browser, it) {
 
 const browser = await chromium.launch();
 for (const it of list) {
-  try { await capture(browser, it); console.log('ok', it.id); }
+  try { await capture(browser, it); console.log('ok', it.id); await sleep(45000); }
   catch (e) { report[it.id] = 'error: ' + e.message; console.log('fail', it.id, e.message); }
 }
 await browser.close();
