@@ -419,13 +419,13 @@ $$('.fold', web).forEach(f => {
 /* живой сайт в кейсе: крупное название, вкладки страниц, запись прокрутки в окне браузера */
 const LIVE = {
   pp: { t: 'Поплыли!', pages: [['Главная', 'pp-home'], ['Групповые тренировки', 'pp-group'], ['Персональные тренировки', 'pp-personal'], ['Лагерь в Анапе', 'pp-anapa']] },
-  ja: { t: 'Juliette Armand', pages: [['Главная', 'ja-home'], ['Линия Skin Boosters', 'ja-skin'], ['Линия Sunfilm', 'ja-sunfilm']] },
+  ja: { t: 'Juliette Armand', pages: [['Главная', 'ja-home'], ['Линия Skin Boosters', 'ja-skin'], ['Линия Sunfilm', 'ja-sunfilm'], ['Доставка и оплата', 'ja-delivery']] },
   mx: { t: 'Maxwell Sim Racing', pages: [['Главная', 'mx-home']] },
-  nc: { t: 'Newconcept', pages: [['Главная', 'nc-home']] },
+  nc: { t: 'Newconcept', pages: [['Главная', 'nc-home'], ['Тарифы', 'nc-tariffs'], ['Тариф «Концепт»', 'nc-white']] },
   al: { t: 'Алютех', ba: [['до', 'al-old'], ['после', 'al-new']] },
   ex: { t: 'Сайт эксперта', phone: 'ex-home' }           // ссылку на этот сайт не показываем (просьба Полины)
 };
-const LV = {"pp-home":{"url":"https://poplyli.com/","h":6597,"d":15.57,"t0":0.8,"t1":14.35},"pp-group":{"url":"https://poplyli.com/group_training","h":3922,"d":9.15,"t0":0.8,"t1":7.933},"mx-home":{"url":"https://maxwellsimracing.com/","h":10749,"d":25.45,"t0":0.8,"t1":24.233},"nc-home":{"url":"https://newconcept.ge/","h":8108,"d":19.17,"t0":0.8,"t1":17.95},"ja-home":{"url":"https://juliette-armand.com.ru/","h":15187,"d":36.02,"t0":0.8,"t1":34.8},"ja-skin":{"url":"https://juliette-armand.com.ru/skinboosters","h":6838,"d":16.15,"t0":0.8,"t1":14.933},"al-new":{"url":"https://project10041783.tilda.ws/page109108046.html","h":6768,"d":15.98,"t0":0.8,"t1":14.767},"pp-personal":{"url":"https://poplyli.com/personal_training","h":3872,"d":9.03,"t0":0.8,"t1":7.817},"pp-anapa":{"url":"https://poplyli.com/anapa_2026","h":7889,"d":18.65,"t0":0.8,"t1":17.433},"ja-sunfilm":{"url":"https://juliette-armand.com.ru/sunfilm","h":6738,"d":15.9,"t0":0.8,"t1":14.683},"al-old":{"url":"https://project10041783.tilda.ws/","h":13725,"d":32.53,"t0":0.8,"t1":31.317},"ex-home":{"url":"https://project14334746.tilda.ws/","h":11494,"d":37.5,"t0":0.8,"t1":36.3,"vh":844}};                       // длительность, начало/конец прокрутки, высота страницы
+const LV = {"pp-home":{"url":"https://poplyli.com/","h":6597,"d":15.57,"t0":0.8,"t1":14.35},"pp-group":{"url":"https://poplyli.com/group_training","h":3922,"d":9.15,"t0":0.8,"t1":7.933},"mx-home":{"url":"https://maxwellsimracing.com/","h":10749,"d":25.45,"t0":0.8,"t1":24.233},"nc-home":{"url":"https://newconcept.ge/","h":8108,"d":19.17,"t0":0.8,"t1":17.95},"ja-home":{"url":"https://juliette-armand.com.ru/","h":15187,"d":36.02,"t0":0.8,"t1":34.8},"ja-skin":{"url":"https://juliette-armand.com.ru/skinboosters","h":6838,"d":16.15,"t0":0.8,"t1":14.933},"al-new":{"url":"https://project10041783.tilda.ws/page109108046.html","h":6768,"d":15.98,"t0":0.8,"t1":14.767},"pp-personal":{"url":"https://poplyli.com/personal_training","h":3872,"d":9.03,"t0":0.8,"t1":7.817},"pp-anapa":{"url":"https://poplyli.com/anapa_2026","h":7889,"d":18.65,"t0":0.8,"t1":17.433},"ja-sunfilm":{"url":"https://juliette-armand.com.ru/sunfilm","h":6738,"d":15.9,"t0":0.8,"t1":14.683},"al-old":{"url":"https://project10041783.tilda.ws/","h":13725,"d":32.53,"t0":0.8,"t1":31.317},"ex-home":{"url":"https://project14334746.tilda.ws/","h":11494,"d":37.5,"t0":0.8,"t1":36.3,"vh":844},"nc-tariffs":{"url":"https://newconcept.ge/tariffs","h":2920,"d":12.9,"t0":0.0,"t1":12.883,"vh":900,"kf":[[0,0],[48,0],[48,0],[416,0],[704,2012],[776,2012]]},"nc-white":{"url":"https://newconcept.ge/tariffs/white-concept","h":3186,"d":7.4,"t0":0.0,"t1":7.383,"vh":900,"kf":[[0,0],[48,0],[374,2278],[446,2278]]},"ja-delivery":{"url":"https://juliette-armand.com.ru/deliveryandpayment","h":6423,"d":15.15,"t0":0.0,"t1":15.133,"vh":900,"kf":[[0,0],[48,0],[836,5515],[908,5515]]}};                       // длительность, начало/конец прокрутки, высота страницы
 const ARR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>';
 const host = u => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
 const brw = (id, lbl) => { const u = LV[id] ? LV[id].url : ''; return `<div class="lbrw"><div class="lbar"><i></i><i></i><i></i><span class="lurl">${host(u)}</span>
@@ -452,7 +452,14 @@ function liveInit(box) {
     if (!alive) return;
     for (const p of P) {
       if (!p.on) continue;
-      const m = meta(p), k = Math.min(1, Math.max(0, (p.v.currentTime - m.t0) / (m.t1 - m.t0))), vis = Math.min(1, (m.vh || 900) / m.h);
+      const m = meta(p), vis = Math.min(1, (m.vh || 900) / m.h);
+      let k;
+      if (m.kf) {                                     // запись с паузами: прокрутка по опорным точкам «кадр → px»
+        const f = p.v.currentTime * 60, K = m.kf; let a = K[0], b = K[K.length - 1];
+        for (let j = 1; j < K.length; j++) if (K[j][0] >= f) { a = K[j - 1]; b = K[j]; break; }
+        const y = b[0] === a[0] ? b[1] : a[1] + (b[1] - a[1]) * Math.min(1, Math.max(0, (f - a[0]) / (b[0] - a[0])));
+        k = Math.min(1, Math.max(0, y / Math.max(1, m.h - (m.vh || 900))));
+      } else k = Math.min(1, Math.max(0, (p.v.currentTime - m.t0) / (m.t1 - m.t0)));
       p.th.style.height = vis * 100 + '%'; p.th.style.top = k * (1 - vis) * 100 + '%';
     }
     raf = requestAnimationFrame(tick);
