@@ -126,7 +126,7 @@ async function capture(browser, it) {
         info.a = ea && ea.textContent.trim(); info.b = eb && eb.textContent.trim();
         if (ea && eb) {
           const ySw = Math.max(0, Math.min(maxY(), scrollY + eb.getBoundingClientRect().top - innerHeight * .36));
-          await hold(48); await scrollTo2(ySw); await hold(20);
+          await hold(30); await scrollTo2(ySw);
           // курсор: стрелка как в macOS + круг при нажатии
           const cur = document.createElement('div');
           cur.style.cssText = 'position:fixed;left:0;top:0;z-index:2147483646;pointer-events:none;width:30px;height:30px;transform-origin:4px 3px;opacity:0;transition:none';
@@ -148,10 +148,10 @@ async function capture(browser, it) {
               mark(); }
             ring.style.opacity = 0;
           };
-          for (let k = 1; k <= 16; k++) { await slot(); put(cx, cy, 1, k / 16); mark(); }
-          await move(eb, 46); await hold(8); await press(eb); await hold(110);
-          await move(ea, 34); await hold(8); await press(ea); await hold(80);
-          for (let k = 1; k <= 18; k++) { await slot(); put(cx, cy, 1, 1 - k / 18); mark(); }
+          for (let k = 1; k <= 8; k++) { await slot(); put(cx, cy, 1, k / 8); mark(); }
+          await move(eb, 24); await hold(3); await press(eb); await hold(45);
+          await move(ea, 18); await hold(2); await press(ea); await hold(22);
+          for (let k = 1; k <= 9; k++) { await slot(); put(cx, cy, 1, 1 - k / 9); mark(); }
           cur.remove(); ring.remove();
         } else { await hold(48); }
       } else { await hold(48); }
