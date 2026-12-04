@@ -44,20 +44,19 @@
   "url": "https://project10041783.tilda.ws/page109108046.html"
  },
  {
-  "id": "nc-tariffs-w",
-  "url": "https://newconcept.ge/tariffs"
- },
- {
-  "id": "nc-tariffs-b",
+  "id": "nc-tariffs",
   "url": "https://newconcept.ge/tariffs",
-  "click": "^(ч[её]рный|black|შავი)\\s*(каркас|frame|კარკასი)?$"
+  "tabs": {
+   "a": "^(б[еe]лый|white|თეთრი)\\s*(каркас|frame|კარკასი)?$",
+   "b": "^(ч[её]рный|black|შავი)\\s*(каркас|frame|კარკასი)?$"
+  }
  },
  {
-  "id": "nc-t",
-  "find": {
-   "from": "https://newconcept.ge/tariffs",
-   "match": "/tariffs/.+",
-   "all": true
-  }
+  "id": "nc-white",
+  "url": "https://newconcept.ge/tariffs/white-concept"
+ },
+ {
+  "id": "ja-delivery",
+  "url": "https://juliette-armand.com.ru/deliveryandpayment"
  }
 ]

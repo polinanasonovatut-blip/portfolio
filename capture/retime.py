@@ -18,7 +18,7 @@ for n in range(1, len(st) + 1):
             if jump == 2: pick.append(pick[-1]); runs += 1     # пропущенный шаг: повторяем кадр
         pick.append(last); runs += 1
         if n < len(st): cur, start = st[n], n
-HOLD0, HOLD1 = 48, 72                                      # 0,8 с в начале и 1,2 с в конце
+HOLD0, HOLD1 = 0, 0                                        # паузы в начале и конце теперь есть в самом сценарии
 seq = [pick[0]] * HOLD0 + pick + [pick[-1]] * HOLD1
 need = {}
 for k in seq: need[k] = need.get(k, 0) + 1
