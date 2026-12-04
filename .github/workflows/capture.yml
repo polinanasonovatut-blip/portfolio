@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        only: ['pp-home,pp-group,pp-personal,pp-anapa', 'ja-home,ja-skin,ja-sunfilm', 'mx-home,nc-home', 'al-old,al-new']
+        only: ['pp-home,pp-group,pp-personal,pp-anapa', 'ja-home,ja-skin,ja-sunfilm', 'mx-home,nc-home,nc-tariffs-w,nc-tariffs-b,nc-t', 'al-old,al-new']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

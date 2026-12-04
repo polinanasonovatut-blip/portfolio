@@ -56,7 +56,8 @@ async function resolveFind(browser, f) {
     if (re.test(l.text) || re.test(u.pathname)) { seen.add(u.pathname); hits.push({ url: u.origin + u.pathname, text: l.text }); }
   }
   report['links:' + f.from] = links.filter(l => { try { return new URL(l.href).host === host; } catch { return false; } }).map(l => `${l.text} → ${l.href}`).slice(0, 200);
-  return hits[f.nth || 0];
+  fs.writeFileSync('sites/links-' + new URL(f.from).pathname.replace(/\W+/g, '_') + '.json', JSON.stringify({ hits, links: report['links:' + f.from] }, null, 1));
+  return f.all ? hits : hits[f.nth || 0];
 }
 
 async function capture(browser, it) {
@@ -80,6 +81,18 @@ async function capture(browser, it) {
     await cdp.send('Browser.setWindowBounds', { windowId, bounds: { width: W + (W - g.w), height: H + MH + g.top } });
     await sleep(500);
     await prep(p2, url);
+    if (it.click) {
+      const ok = await p2.evaluate(src => {
+        const re = new RegExp(src, 'i');
+        const els = [...document.querySelectorAll('button, a, [role=tab], .t-btn, .t-tab, div, span')]
+          .filter(e => re.test((e.textContent || '').trim()) && e.offsetParent !== null && !(e.tagName === 'A' && /^(https?:|\/)/.test(e.getAttribute('href') || '')));
+        els.sort((a, b) => (a.textContent || '').length - (b.textContent || '').length);
+        const el = els[0]; if (!el) return false;
+        el.scrollIntoView({ block: 'center' }); el.click(); return (el.textContent || '').trim();
+      }, it.click);
+      note += ' click:' + ok;
+      await sleep(2500); await p2.evaluate(() => scrollTo(0, 0)); await sleep(1500);
+    }
     g = await p2.evaluate(() => ({ top: outerHeight - innerHeight, w: innerWidth, h: innerHeight }));
     note += ` vp ${g.w}x${g.h}+${g.top}`;
     try { await cdp.send('Animation.enable'); await cdp.send('Animation.setPlaybackRate', { playbackRate: HZ * STEP / 420 }); } catch (e) { note += ' (no anim rate)'; }
@@ -121,6 +134,16 @@ async function capture(browser, it) {
 }
 
 const browser = await chromium.launch();
+{
+  const out = [];
+  for (const it of list) {
+    if (!(it.find && it.find.all)) { out.push(it); continue; }
+    const hits = await resolveFind(browser, it.find) || [];
+    for (const h of hits) out.push({ id: it.id + '-' + h.url.split('/').filter(Boolean).pop().replace(/[^\w-]/g, '').slice(0, 40), url: h.url, text: h.text });
+    console.log('expanded', it.id, hits.map(h => h.url).join(' '));
+  }
+  list = out;
+}
 for (const it of list) {
   try { await capture(browser, it); console.log('ok', it.id); await sleep(45000); }
   catch (e) { report[it.id] = 'error: ' + e.message; console.log('fail', it.id, e.message); }
